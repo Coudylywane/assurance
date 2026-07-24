@@ -10,6 +10,8 @@ public class CropInsuranceEngine {
     private static final double MONTANT_PAR_HECTARE = 50_000.0;
     private static final double BONIFICATION_ARACHIDE = 0.20;
     private static final String TYPE_CULTURE_ARACHIDE = "Arachide";
+    private static final double SEUIL_HECTARES_FRANCHISE = 10.0;
+    private static final double TAUX_FRANCHISE = 0.10;
 
     public IndemnisationDecision evaluer(CropDeclaration dossier, LocalDate dateLimiteSemis) {
         if (dossier.semisDate().isAfter(dateLimiteSemis)) {
@@ -20,6 +22,10 @@ public class CropInsuranceEngine {
 
         if (TYPE_CULTURE_ARACHIDE.equalsIgnoreCase(dossier.cropType())) {
             montant *= (1 + BONIFICATION_ARACHIDE);
+        }
+
+        if (dossier.hectares() > SEUIL_HECTARES_FRANCHISE) {
+            montant *= (1 - TAUX_FRANCHISE);
         }
 
         return new IndemnisationDecision("APPROUVE", montant);
