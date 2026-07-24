@@ -64,4 +64,48 @@ class CropInsuranceEngineTest {
 
         assertEquals("APPROUVE", decision.statut());
     }
+    @Test
+    void devrait_appliquer_franchise_10_pourcent_si_plus_de_10_hectares() {
+        // 15 hectares x 50 000 = 750 000
+        // pas d'arachide, donc pas de bonification
+        // franchise 10% : 750 000 x 0.9 = 675 000
+        CropDeclaration dossier = new CropDeclaration(
+                "F005", 15.0, "Mil", LocalDate.of(2026, 6, 1), "ZoneA"
+        );
+        LocalDate dateLimiteSemis = LocalDate.of(2026, 7, 1);
+
+        IndemnisationDecision decision = engine.evaluer(dossier, dateLimiteSemis);
+
+        assertEquals("APPROUVE", decision.statut());
+        assertEquals(675_000.0, decision.montant());
+    }
+
+    @Test
+    void devrait_appliquer_franchise_apres_bonification_arachide_si_plus_de_10_hectares() {
+        // 12 hectares x 50 000 = 600 000
+        // bonification arachide 20% : 600 000 x 1.2 = 720 000
+        // franchise 10% (>10 ha) : 720 000 x 0.9 = 648 000
+        CropDeclaration dossier = new CropDeclaration(
+                "F006", 12.0, "Arachide", LocalDate.of(2026, 6, 1), "ZoneA"
+        );
+        LocalDate dateLimiteSemis = LocalDate.of(2026, 7, 1);
+
+        IndemnisationDecision decision = engine.evaluer(dossier, dateLimiteSemis);
+
+        assertEquals("APPROUVE", decision.statut());
+        assertEquals(648_000.0, decision.montant());
+    }
+
+    @Test
+    void cas_limite_exactement_10_hectares_pas_de_franchise() {
+        // 10 hectares x 50 000 = 500 000, pas de franchise (seuil "plus de 10 hectares" = strictement >)
+        CropDeclaration dossier = new CropDeclaration(
+                "F007", 10.0, "Mil", LocalDate.of(2026, 6, 1), "ZoneA"
+        );
+        LocalDate dateLimiteSemis = LocalDate.of(2026, 7, 1);
+
+        IndemnisationDecision decision = engine.evaluer(dossier, dateLimiteSemis);
+
+        assertEquals(500_000.0, decision.montant());
+    }
 }
