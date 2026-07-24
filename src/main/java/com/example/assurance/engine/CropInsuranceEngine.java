@@ -12,6 +12,10 @@ public class CropInsuranceEngine {
     private static final String TYPE_CULTURE_ARACHIDE = "Arachide";
 
     public IndemnisationDecision evaluer(CropDeclaration dossier, LocalDate dateLimiteSemis) {
+        if (dossier.semisDate().isAfter(dateLimiteSemis)) {
+            return new IndemnisationDecision("REJETE", 0.0);
+        }
+
         double montant = dossier.hectares() * MONTANT_PAR_HECTARE;
 
         if (TYPE_CULTURE_ARACHIDE.equalsIgnoreCase(dossier.cropType())) {
