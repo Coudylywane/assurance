@@ -2,6 +2,7 @@ package com.example.assurance.engine;
 
 import com.example.assurance.model.CropDeclaration;
 import com.example.assurance.model.IndemnisationDecision;
+import com.example.assurance.port.RainfallDataPort;
 
 import java.time.LocalDate;
 
@@ -12,8 +13,19 @@ public class CropInsuranceEngine {
     private static final String TYPE_CULTURE_ARACHIDE = "Arachide";
     private static final double SEUIL_HECTARES_FRANCHISE = 10.0;
     private static final double TAUX_FRANCHISE = 0.10;
+    private static final double SEUIL_PLUVIOMETRIE_MM = 300.0;
+
+    private final RainfallDataPort rainfallDataPort;
+
+    public CropInsuranceEngine(RainfallDataPort rainfallDataPort) {
+        this.rainfallDataPort = rainfallDataPort;
+    }
 
     public IndemnisationDecision evaluer(CropDeclaration dossier, LocalDate dateLimiteSemis) {
+        if (rainfallDataPort.cumulPluviometrique(dossier.zone()) > SEUIL_PLUVIOMETRIE_MM) {
+            return new IndemnisationDecision("REJETE", 0.0);
+        }
+
         if (dossier.semisDate().isAfter(dateLimiteSemis)) {
             return new IndemnisationDecision("REJETE", 0.0);
         }
