@@ -7,7 +7,6 @@ import com.example.assurance.port.RainfallDataPort;
 import java.time.LocalDate;
 
 public class CropInsuranceEngine {
-
     private static final double MONTANT_PAR_HECTARE = 50_000.0;
     private static final double BONIFICATION_ARACHIDE = 0.20;
     private static final String TYPE_CULTURE_ARACHIDE = "Arachide";
