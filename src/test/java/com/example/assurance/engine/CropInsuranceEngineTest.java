@@ -38,4 +38,30 @@ class CropInsuranceEngineTest {
         assertEquals("APPROUVE", decision.statut());
         assertEquals(300_000.0, decision.montant());
     }
+
+    @Test
+    void devrait_rejeter_si_semis_apres_date_limite_legale() {
+        CropDeclaration dossier = new CropDeclaration(
+                "F003", 5.0, "Mil", LocalDate.of(2026, 7, 15), "ZoneA"
+        );
+        LocalDate dateLimiteSemis = LocalDate.of(2026, 7, 1); // limite dépassée de 14 jours
+
+        IndemnisationDecision decision = engine.evaluer(dossier, dateLimiteSemis);
+
+        assertEquals("REJETE", decision.statut());
+        assertEquals(0.0, decision.montant());
+    }
+
+    @Test
+    void cas_limite_semis_pile_a_la_date_limite() {
+        // Semis exactement le jour de la date limite -> ne doit PAS être rejeté sur ce critère
+        CropDeclaration dossier = new CropDeclaration(
+                "F004", 5.0, "Mil", LocalDate.of(2026, 7, 1), "ZoneA"
+        );
+        LocalDate dateLimiteSemis = LocalDate.of(2026, 7, 1);
+
+        IndemnisationDecision decision = engine.evaluer(dossier, dateLimiteSemis);
+
+        assertEquals("APPROUVE", decision.statut());
+    }
 }
