@@ -4,12 +4,31 @@ import com.example.assurance.model.CropDeclaration;
 import com.example.assurance.model.IndemnisationDecision;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
+import com.example.assurance.port.RainfallDataPort;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.when;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@ExtendWith(MockitoExtension.class)
 class CropInsuranceEngineTest {
 
-    private final CropInsuranceEngine engine = new CropInsuranceEngine();
+    @Mock
+    private RainfallDataPort rainfallDataPort;
+
+    private CropInsuranceEngine engine;
+
+    @BeforeEach
+    void setUp() {
+        engine = new CropInsuranceEngine(rainfallDataPort);
+        lenient().when(rainfallDataPort.cumulPluviometrique(org.mockito.ArgumentMatchers.anyString()))
+                .thenReturn(100.0); // valeur par défaut sous le seuil, pour ne pas perturber les tests existants
+    }
 
     @Test
     void devrait_calculer_indemnisation_de_base_pour_5_hectares() {
@@ -107,5 +126,32 @@ class CropInsuranceEngineTest {
         IndemnisationDecision decision = engine.evaluer(dossier, dateLimiteSemis);
 
         assertEquals(500_000.0, decision.montant());
+    }
+    @Test
+    void devrait_rejeter_si_pluviometrie_superieure_a_300mm_meme_si_dossier_parfait() {
+        // Dossier par ailleurs parfait : Arachide, 5 hectares, semis dans les temps
+        CropDeclaration dossier = new CropDeclaration(
+                "F008", 5.0, "Arachide", LocalDate.of(2026, 6, 1), "ZoneB"
+        );
+        LocalDate dateLimiteSemis = LocalDate.of(2026, 7, 1);
+        when(rainfallDataPort.cumulPluviometrique("ZoneB")).thenReturn(350.0);
+
+        IndemnisationDecision decision = engine.evaluer(dossier, dateLimiteSemis);
+
+        assertEquals("REJETE", decision.statut());
+        assertEquals(0.0, decision.montant());
+    }
+
+    @Test
+    void cas_limite_pluviometrie_exactement_300mm_pas_de_rejet_sur_ce_critere() {
+        CropDeclaration dossier = new CropDeclaration(
+                "F009", 5.0, "Mil", LocalDate.of(2026, 6, 1), "ZoneC"
+        );
+        LocalDate dateLimiteSemis = LocalDate.of(2026, 7, 1);
+        when(rainfallDataPort.cumulPluviometrique("ZoneC")).thenReturn(300.0);
+
+        IndemnisationDecision decision = engine.evaluer(dossier, dateLimiteSemis);
+
+        assertEquals("APPROUVE", decision.statut());
     }
 }
