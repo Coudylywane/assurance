@@ -15,7 +15,6 @@ public class CropInsuranceEngine {
     private static final double SEUIL_PLUVIOMETRIE_MM = 300.0;
 
     private final RainfallDataPort rainfallDataPort;
-
     public CropInsuranceEngine(RainfallDataPort rainfallDataPort) {
         this.rainfallDataPort = rainfallDataPort;
     }
